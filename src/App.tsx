@@ -24,9 +24,9 @@ export default function App() {
       window.api.runStream(id, cmd, args, cwd, (chunk) => append(chunk), (code) => resolve(code));
     });
 
-  //* пакетный менеджер
+  //* пакетный менеджер — через cmd, иначе pnpm.cmd не найдётся при shell:false
   const whichPM = async (): Promise<'pnpm' | 'npm'> => {
-    const { exitCode } = await window.api.run('pnpm', ['-v']);
+    const { exitCode } = await window.api.run('cmd', ['/c', 'pnpm', '-v']);
     return exitCode === 0 ? 'pnpm' : 'npm';
   };
 
@@ -101,11 +101,13 @@ export default function App() {
       const pm = await whichPM();
       append(`>> Using package manager: ${pm}\n`);
 
-      // scaffold
+      // scaffold — ВАЖНО: через cmd /c npx …
       const code1 = await runStream(
         'cna',
-        'npx',
+        'cmd',
         [
+          '/c',
+          'npx',
           'create-next-app@latest',
           nxName,
           '--ts',
@@ -127,12 +129,12 @@ export default function App() {
         return;
       }
 
-      // deps
+      // deps — тоже через cmd /c <pm> …
       const installArgs =
         pm === 'pnpm'
           ? ['add', 'framer-motion', 'lenis', 'next-seo']
           : ['install', 'framer-motion', 'lenis', 'next-seo'];
-      const code2 = await runStream('deps', pm, installArgs, target);
+      const code2 = await runStream('deps', 'cmd', ['/c', pm, ...installArgs], target);
       if (code2 !== 0) {
         append('\n❌ deps install failed\n');
         setCreatingNext(false);
@@ -160,7 +162,7 @@ export default function App() {
         append(`⚠️ Ошибка правки package.json: ${String(e)}\n`);
       }
 
-      // Dev без Docker — запускаем в новом окне (через cmd для нового окна)
+      // Dev без Docker — запускаем в новом окне (через cmd)
       append('▶️ Запускаю Next dev-сервер в отдельном окне…\n');
       const runner = (await whichPM()) === 'pnpm' ? ['pnpm', 'run', 'dev'] : ['npm', 'run', 'dev'];
       await window.api.run('cmd', ['/c', 'start', '', 'cmd', '/k', runner.join(' ')], target);
@@ -410,13 +412,16 @@ docker-compose.yml
         env = setOrAdd(env, 'DB_PASSWORD', 'app');
       }
 
+      // ВАЖНО: сессии в файл, чтобы не требовалась таблица sessions
+      env = setOrAdd(env, 'SESSION_DRIVER', 'file');
+
       await window.api.writeTextFile(envPath, env);
       append('📝 .env создан/обновлён.\n');
 
       // hosts (не фатально, если не получилось)
       if (lvWriteHosts) await ensureHosts(lvHost);
 
-      // docker compose up + ключ
+      // docker compose up + ключ + миграции
       const { exitCode: dockerOk } = await window.api.run('docker', ['-v']);
       if (dockerOk === 0) {
         append('🚀 docker compose up -d --build…\n');
@@ -428,6 +433,11 @@ docker-compose.yml
         const svc = lvMode === 'multi' ? 'app' : 'web';
         append('🔑 php artisan key:generate…\n');
         await runStream('lv-key', 'docker', ['compose', 'exec', '-T', svc, 'php', 'artisan', 'key:generate'], target);
+
+        // миграции
+        append('🗄️ php artisan migrate --force…\n');
+        await runStream('lv-migrate', 'docker', ['compose', 'exec', '-T', svc, 'php', 'artisan', 'migrate', '--force'], target);
+
         append('✅ Laravel поднят.\n');
       } else {
         append('⚠️ Docker недоступен в PATH — пропускаю запуск контейнеров.\n');
@@ -551,7 +561,11 @@ docker-compose.yml
             {lvMode === 'multi' ? (
               <label>
                 DB порт:
-                <input type="number" value={lvDbPort} onChange={(e) => setLvDbPort(parseInt(e.target.value || '3307', 10))} />
+                <input
+                  type="number"
+                  value={lvDbPort}
+                  onChange={(e) => setLvDbPort(parseInt(e.target.value || '3307', 10))}
+                />
               </label>
             ) : (
               <label>

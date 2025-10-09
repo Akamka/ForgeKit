@@ -57,7 +57,7 @@ ipcMain.handle('run', async (_e, payload: { cmd: string; args?: string[]; cwd?: 
     stdout: 'pipe',
     stderr: 'pipe',
     shell: false,
-    reject: false, // <-- важно
+    reject: false, // ВАЖНО
   });
   return { stdout: res.stdout, stderr: res.stderr, exitCode: res.exitCode ?? 0 };
 });

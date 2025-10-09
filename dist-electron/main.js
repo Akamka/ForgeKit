@@ -8775,7 +8775,7 @@ ipcMain.handle("run", async (_e2, payload) => {
     stderr: "pipe",
     shell: false,
     reject: false
-    // <-- важно
+    // ВАЖНО
   });
   return { stdout: res.stdout, stderr: res.stderr, exitCode: res.exitCode ?? 0 };
 });
