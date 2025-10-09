@@ -1,11 +1,8 @@
 "use strict";
 const electron = require("electron");
 electron.contextBridge.exposeInMainWorld("api", {
-  // выбрать директорию
   pickDir: () => electron.ipcRenderer.invoke("pick-dir"),
-  // разовый запуск команды (ждём завершения, получаем stdout/stderr)
   run: (cmd, args = [], cwd) => electron.ipcRenderer.invoke("run", { cmd, args, cwd }),
-  // потоковые логи длительных процессов
   runStream: (id, cmd, args = [], cwd, onData, onDone) => {
     electron.ipcRenderer.send("run-stream", { id, cmd, args, cwd });
     const dataCh = `run-stream:data:${id}`;
@@ -18,5 +15,9 @@ electron.contextBridge.exposeInMainWorld("api", {
     };
     electron.ipcRenderer.on(dataCh, dataHandler);
     electron.ipcRenderer.on(doneCh, doneHandler);
-  }
+  },
+  writeTextFile: (filePath, content) => electron.ipcRenderer.invoke("write-text-file", { filePath, content }),
+  readTextFile: (filePath) => electron.ipcRenderer.invoke("read-text-file", filePath),
+  addHostsEntry: (host, ip) => electron.ipcRenderer.invoke("add-hosts-entry", { host, ip }),
+  openExternal: (url) => electron.ipcRenderer.invoke("open-external", url)
 });
