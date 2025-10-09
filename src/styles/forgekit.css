@@ -1,0 +1,174 @@
+/* ====== ForgeKit classy, but classless :) ====== */
+:root{
+  --bg:#0b0d10;
+  --panel:#14171c;
+  --panel-2:#0f1217;
+  --border:#232832;
+  --text:#e6eef7;
+  --muted:#9aa7b4;
+  --primary:#6ea8fe;
+  --primary-600:#5a93ea;
+  --primary-700:#4a7ed1;
+  --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 35px rgba(0,0,0,.35);
+  --radius:14px;
+}
+
+/* базовые */
+html,body,#root{height:100%}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 600px at 30% -10%, #101420 0%, #0b0d10 60%) fixed,
+    var(--bg);
+  color:var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+}
+
+/* ====== конкретно под разметку app.tsx ====== */
+
+/* контейнер */
+main{
+  padding: 24px !important;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+/* заголовок */
+main > h1{
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  margin: 0 0 14px 0 !important;
+  letter-spacing:.2px;
+}
+
+/* грид-обёртка (единственный <div> сразу после h1) */
+main > div{
+  display:grid !important;
+  gap:16px !important;
+  max-width: 1100px !important;
+}
+
+/* верхняя панель с кнопками/профилем — это первый div внутри грид-обёртки */
+main > div > div:first-child{
+  display:flex !important;
+  gap:12px !important;
+  align-items:center !important;
+  flex-wrap:wrap;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(255,255,255,.02), transparent), var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+main > div > div:first-child > span{ color:var(--muted); }
+
+/* секции (Next/Laravel) — любые <section> в этом модуле */
+section{
+  padding:0 !important; /* внутренние паддинги зададим слоями ниже */
+  border:1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.02), transparent), var(--panel) !important;
+  box-shadow: var(--shadow);
+  overflow:hidden;
+}
+section > h2{
+  margin:0 !important;
+  padding:12px 16px;
+  border-bottom:1px solid var(--border);
+  background: var(--panel-2);
+  font-size:16px;
+  letter-spacing:.2px;
+}
+
+/* внутренние гриды с полями — это div внутри section */
+section > div{
+  padding:16px;
+  display:grid !important;
+  gap:12px !important;
+  /* вместо фиксированного repeat(3) — авто-адаптив */
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+}
+
+/* “кнопка создать …” внизу каждой секции */
+section > button{
+  margin: 0 16px 16px 16px !important;
+  align-self:flex-end;
+}
+
+/* поля/лейблы/инпуты (без классов) */
+section label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+  font-size:12px;
+  color:var(--muted);
+}
+section input[type="text"],
+section input[type="number"],
+section select{
+  width:100%;
+  min-height:36px;
+  padding:8px 10px;
+  color:var(--text);
+  background:#0b0f14;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+section input:focus, section select:focus{
+  border-color: var(--primary);
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+/* чекбоксы/радио */
+section input[type="checkbox"],
+section input[type="radio"]{ transform: translateY(1px); margin-right:6px; }
+
+/* кнопки (включая верхние Compose) */
+button{
+  appearance:none;
+  border:1px solid var(--border);
+  background:#11151b;
+  color:var(--text);
+  border-radius:10px;
+  padding:8px 12px;
+  cursor:pointer;
+  transition:transform .04s ease, background .2s ease, border-color .2s ease;
+}
+button:hover{ background:#151a22; border-color:#2a3240 }
+button:active{ transform: translateY(1px) }
+button:disabled{ opacity:.6; cursor:not-allowed }
+
+/* зелёные “создать” */
+section > button{
+  background: linear-gradient(180deg, var(--primary), var(--primary-600));
+  border-color: transparent;
+  color:#0b0d10;
+  font-weight:600;
+}
+section > button:hover{
+  background: linear-gradient(180deg, var(--primary-600), var(--primary-700));
+}
+
+/* логи — это единственный <pre> */
+pre{
+  margin-top:16px !important;
+  background:#0b0b0b !important;
+  color:#c0ffc0 !important;
+  padding:12px !important;
+  border-radius:10px !important;
+  max-height:420px !important;
+  overflow:auto !important;
+  white-space:pre-wrap !important;
+  line-height:1.35;
+  border:1px solid #1e232b;
+}
+
+/* адаптивные мелочи */
+@media (max-width: 540px){
+  main{ padding:16px !important; }
+  main > h1{ font-size:20px !important; }
+}
