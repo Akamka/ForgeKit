@@ -1,43 +1,60 @@
-// @see - https://www.electron.build/configuration/configuration
+// @see https://www.electron.build/configuration/configuration
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "YourAppID",
+
+  // Идентификаторы и имя продукта
+  "appId": "com.forgekit.app",
+  "productName": "ForgeKit",
+
+  // Упаковываем исходники в asar
   "asar": true,
-  "productName": "YourAppName",
+
+  // Где лежат ресурсы для билдера (иконки и т.п.)
   "directories": {
-    "output": "release/${version}"
+    "output": "release",         // итоговые файлы здесь (не по версиям, чтобы проще искать)
+    "buildResources": "build"    // тут ищем icon.ico / icon.icns / icons/*
   },
+
+  // Что включать в приложение
   "files": [
-    "dist",
-    "dist-electron"
+    "dist/**",                   // рендерер (Vite)
+    "dist-electron/**",          // main/preload (tsc)
+    "package.json"               // нужен для mainFields
   ],
-  "mac": {
-    "target": [
-      "dmg"
-    ],
-    "artifactName": "${productName}-Mac-${version}-Installer.${ext}"
-  },
+
+  // Доп. ресурсы, которые нужны приложению во время работы
+  "extraResources": [
+    { "from": "public", "to": "public" } // если ты что-то читаешь из public/*
+  ],
+
+  /* ---------- WINDOWS ---------- */
   "win": {
+    "icon": "build/icon.ico",
     "target": [
-      {
-        "target": "nsis",
-        "arch": [
-          "x64"
-        ]
-      }
+      { "target": "nsis", "arch": ["x64"] },   // инсталлятор
+      "portable"                               // portable exe без установки
     ],
-    "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
+    "artifactName": "ForgeKit-${version}-${os}-${arch}.${ext}"
   },
+
   "nsis": {
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
     "deleteAppDataOnUninstall": false
   },
+
+  /* ---------- MAC ---------- */
+  "mac": {
+    "icon": "build/icon.icns",
+    "target": ["dmg"],
+    "artifactName": "ForgeKit-${version}-${os}.${ext}"
+  },
+
+  /* ---------- LINUX ---------- */
   "linux": {
-    "target": [
-      "AppImage"
-    ],
-    "artifactName": "${productName}-Linux-${version}.${ext}"
+    "icon": "build/icons",       // папка с PNG 512x512 и т.п. (не обязательно)
+    "target": ["AppImage"],
+    "artifactName": "ForgeKit-${version}-${os}.${ext}"
   }
 }
